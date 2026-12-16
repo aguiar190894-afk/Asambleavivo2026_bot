@@ -4,7 +4,7 @@ from telebot import types
 
 # Configuración inicial
 ADMIN_ID = 123456789  # <--- COLOCA TU ID AQUÍ
-TOKEN = "90080342919:AAGQR0OMsCHAJNo8esKgcNWLPUQvN1-uCE0"
+TOKEN = "9008034299:AAGQR0OMsCHAJNo8esKgcNWLPUQvN1-uCE0"
 
 bot = telebot.TeleBot(TOKEN)
 
