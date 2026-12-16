@@ -1,4 +1,7 @@
+import os
 import sqlite3
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 import telebot
 from telebot import types
 
@@ -7,6 +10,20 @@ ADMIN_ID = 123456789  # <--- COLOCA TU ID AQUÍ
 TOKEN = "9008034299:AAGQR0OMsCHAJNo8esKgcNWLPUQvN1-uCE0"
 
 bot = telebot.TeleBot(TOKEN)
+
+
+# --- SERVIDOR WEB PARA RENDER (Mantiene el bot encendido) ---
+class SimpleHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot activo y funcionando")
+
+def run_web_server():
+    port = int(os.environ.get("PORT", 8080))
+    server = HTTPServer(("0.0.0.0", port), SimpleHandler)
+    print(f"🌐 Servidor web escuchando en el puerto {port}")
+    server.serve_forever()
 
 
 # --- BASE DE DATOS ---
@@ -247,7 +264,7 @@ def guardar_propuesta(message):
     if message.text.startswith("/"):
         bot.send_message(
             message.chat.id,
-            " se permiten comandos como título.",
+            "No se permiten comandos como título.",
         )
         return
 
@@ -272,5 +289,8 @@ def guardar_propuesta(message):
 
 
 if __name__ == "__main__":
+    # Inicia el servidor web en segundo plano
+    threading.Thread(target=run_web_server, daemon=True).start()
+    
     print("🤖 Bot de Asamblea en vivo activo...")
     bot.infinity_polling()
